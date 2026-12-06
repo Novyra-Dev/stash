@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A stack of cards (the "stash") with a terminal prompt cut out of the front card.
+         The prompt is a hole, so the same drawable works as the monochrome (themed) icon. -->
+    <path android:fillColor="#7FD9A0" android:fillAlpha="0.30"
+        android:pathData="M45,31 h18 a2,2 0 0 1 2,2 v1 h-22 v-1 a2,2 0 0 1 2,-2 z"/>
+    <path android:fillColor="#7FD9A0" android:fillAlpha="0.55"
+        android:pathData="M39,36 h30 a2,2 0 0 1 2,2 v2 h-34 v-2 a2,2 0 0 1 2,-2 z"/>
+    <path android:fillColor="#7FD9A0" android:fillType="evenOdd"
+        android:pathData="M38,42 h32 a6,6 0 0 1 6,6 v24 a6,6 0 0 1 -6,6 h-32 a6,6 0 0 1 -6,-6 v-24 a6,6 0 0 1 6,-6 z
+                          M45.2,52.4 L55.33,60 L45.2,67.6 L42.8,64.4 L48.67,60 L42.8,55.6 z
+                          M56,65.5 h10 v3.5 h-10 z"/>
+</vector>
