@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- All builds use one fixed signing key (kept in GitHub secrets); CI publishes the release APK to GitHub Releases. Fix: Hilt compiler artifact name.
 - Fix: the release APK built without a signing key was unsigned and failed to install ("App not installed as package appears to be invalid"). It is now always signed (fixed key if set, otherwise the debug key).
 - Opening animation; Settings > Storage > "Move to SD card" (opens Android app info; works only where the phone supports it); "from Novyra" at the bottom of Settings; smaller APK (ARM only).
 - Trash: deleting an item moves it to the trash (Settings > Trash). Restore it, delete it for good, or empty the trash; items are removed automatically after 30 days. Items in the trash are not included in backups. Database schema v8.

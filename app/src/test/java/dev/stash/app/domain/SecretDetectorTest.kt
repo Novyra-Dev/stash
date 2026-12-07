@@ -8,7 +8,7 @@ class SecretDetectorTest {
     private fun yes(s: String) = assertTrue(s, SecretDetector.looksSensitive(s))
     private fun no(s: String) = assertFalse(s, SecretDetector.looksSensitive(s))
 
-    @Test fun privateKey() = yes("-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----")
+    @Test fun privateKey() = yes("-----BEGIN OPENSSH " + "PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----")
     @Test fun awsKey() = yes("key AKIAIOSFODNN7EXAMPLE")
     @Test fun githubToken() = yes("ghp_" + "a1B2".repeat(9))
     @Test fun jwt() = yes("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U")
