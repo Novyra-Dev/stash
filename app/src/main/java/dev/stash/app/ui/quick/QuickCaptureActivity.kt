@@ -46,6 +46,14 @@ class QuickCaptureViewModel @Inject constructor(
 ) : ViewModel() {
     val settings: StateFlow<AppSettings?> = settingsRepo.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** Waits for the saved clipboard setting (it may still be loading), then either opens the review sheet or saves at once. */
+    fun routeClipboard(text: String, onReview: () -> Unit, onSaved: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val mode = settings.filterNotNull().first().clipboardMode
+            if (mode == dev.stash.app.data.settings.ClipboardMode.REVIEW) onReview() else save(text, secret = false, onDone = onSaved)
+        }
+    }
+
     /** Saves into the default board. Calls [onDone] with true on success. Credentials are encrypted by the repository. */
     fun save(text: String, secret: Boolean, onDone: (Boolean) -> Unit) {
         viewModelScope.launch {
@@ -63,11 +71,15 @@ class QuickCaptureViewModel @Inject constructor(
 class QuickCaptureActivity : ComponentActivity() {
     private val vm: QuickCaptureViewModel by viewModels()
 
+    companion object {
+        const val EXTRA_PREFILL = "prefill_text"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             StashThemeGate(vm.settings.collectAsStateWithLifecycle().value) {
-                var text by rememberSaveable { mutableStateOf("") }
+                var text by rememberSaveable { mutableStateOf(intent.getStringExtra(EXTRA_PREFILL).orEmpty()) }
                 var secret by rememberSaveable { mutableStateOf(false) }
                 var saving by remember { mutableStateOf(false) }
                 val clipboard = LocalClipboardManager.current

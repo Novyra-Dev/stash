@@ -21,8 +21,8 @@ class StashApp : Application() {
         dev.stash.app.reminder.ReminderNotifier.ensureChannel(this)
         // Off the main thread so startup stays fast.
         scope.launch(Dispatchers.IO) {
-            runCatching { repo.purgeOldTrash() }
-            runCatching { images.purgeOrphans(repo.imageNames().toSet()) }
+            runCatching { repo.purgeOldTrash() }.onFailure { android.util.Log.w("StashApp", "Trash cleanup skipped", it) }
+            runCatching { images.purgeOrphans(repo.imageNames().toSet()) }.onFailure { android.util.Log.w("StashApp", "Image cleanup skipped", it) }
             // The local-AI feature was removed: free the model files and settings it may have left behind.
             runCatching { java.io.File(filesDir, "llm").deleteRecursively() }
             runCatching { java.io.File(filesDir, "datastore/llm.preferences_pb").delete() }

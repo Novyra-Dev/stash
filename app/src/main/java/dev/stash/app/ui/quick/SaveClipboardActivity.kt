@@ -37,10 +37,20 @@ class SaveClipboardActivity : ComponentActivity() {
         if (text.isEmpty()) {
             toast(R.string.clipboard_empty); finish(); return
         }
-        vm.save(text, secret = false) { ok ->
-            toast(if (ok) R.string.quick_capture_saved else R.string.quick_capture_failed)
-            finish()
-        }
+        vm.routeClipboard(
+            text,
+            onReview = {
+                startActivity(
+                    android.content.Intent(this, QuickCaptureActivity::class.java)
+                        .putExtra(QuickCaptureActivity.EXTRA_PREFILL, text)
+                )
+                finish()
+            },
+            onSaved = { ok ->
+                toast(if (ok) R.string.quick_capture_saved else R.string.quick_capture_failed)
+                finish()
+            },
+        )
     }
 
     private fun toast(res: Int) = Toast.makeText(this, getString(res), Toast.LENGTH_SHORT).show()

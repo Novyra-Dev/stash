@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.stash.app.data.ItemRepository
 import dev.stash.app.data.db.BoardEntity
 import dev.stash.app.data.settings.AppSettings
+import dev.stash.app.data.settings.ClipboardMode
 import dev.stash.app.data.settings.FontSize
 import dev.stash.app.data.settings.SettingsRepository
 import dev.stash.app.data.settings.ThemeMode
@@ -30,4 +31,5 @@ class SettingsViewModel @Inject constructor(
     fun setFontSize(size: FontSize) { viewModelScope.launch { repo.setFontSize(size) } }
     fun setDefaultBoard(id: Long?) { viewModelScope.launch { repo.setDefaultBoard(id) } }
     fun setAutoCloseShare(on: Boolean) { viewModelScope.launch { repo.setAutoCloseShare(on) } }
+    fun setClipboardMode(mode: ClipboardMode) { viewModelScope.launch { repo.setClipboardMode(mode) } }
 }

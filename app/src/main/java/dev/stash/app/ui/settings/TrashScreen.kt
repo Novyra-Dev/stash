@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import dev.stash.app.data.db.ItemEntity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrashScreen(vm: TrashViewModel, onBack: () -> Unit) {
+    var pendingForever by remember { mutableStateOf<ItemEntity?>(null) }
     val items by vm.items.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -33,6 +35,15 @@ fun TrashScreen(vm: TrashViewModel, onBack: () -> Unit) {
         }
     }
 
+    pendingForever?.let { target ->
+        dev.stash.app.ui.common.ConfirmDialog(
+            title = "Delete for good?",
+            text = "This cannot be undone.",
+            confirmLabel = "Delete for good", destructive = true,
+            onConfirm = { vm.deleteForever(target.id); toast("Deleted for good"); pendingForever = null },
+            onDismiss = { pendingForever = null },
+        )
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -70,7 +81,7 @@ fun TrashScreen(vm: TrashViewModel, onBack: () -> Unit) {
                                 Spacer(Modifier.width(8.dp)); Text("Restore")
                             }
                             TextButton(
-                                onClick = { vm.deleteForever(item.id); toast("Deleted for good") },
+                                onClick = { pendingForever = item },
                                 modifier = Modifier.heightIn(min = 48.dp),
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                             ) {

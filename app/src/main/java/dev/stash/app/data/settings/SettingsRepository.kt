@@ -24,6 +24,7 @@ internal object SettingsKeys {
     val FONT_SIZE = stringPreferencesKey("font_size")
     val DEFAULT_BOARD = longPreferencesKey("default_board")
     val AUTO_CLOSE_SHARE = booleanPreferencesKey("auto_close_share")
+    val CLIPBOARD_MODE = stringPreferencesKey("clipboard_mode")
 }
 
 /** Pure mapping from stored preferences to [AppSettings]; unknown or missing values fall back to defaults. */
@@ -32,6 +33,7 @@ internal fun decodeSettings(p: Preferences): AppSettings = AppSettings(
     fontSize = FontSize.entries.firstOrNull { it.name == p[SettingsKeys.FONT_SIZE] } ?: FontSize.DEFAULT,
     defaultBoardId = p[SettingsKeys.DEFAULT_BOARD],
     autoCloseShare = p[SettingsKeys.AUTO_CLOSE_SHARE] ?: true,
+    clipboardMode = ClipboardMode.entries.firstOrNull { it.name == p[SettingsKeys.CLIPBOARD_MODE] } ?: ClipboardMode.ONE_TAP,
 )
 
 /** DataStore-backed settings. All writes are atomic; reads never throw on I/O errors. */
@@ -46,6 +48,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext context: Contex
     suspend fun setTheme(mode: ThemeMode) { store.edit { it[SettingsKeys.THEME] = mode.name } }
     suspend fun setFontSize(size: FontSize) { store.edit { it[SettingsKeys.FONT_SIZE] = size.name } }
     suspend fun setAutoCloseShare(on: Boolean) { store.edit { it[SettingsKeys.AUTO_CLOSE_SHARE] = on } }
+    suspend fun setClipboardMode(mode: ClipboardMode) { store.edit { it[SettingsKeys.CLIPBOARD_MODE] = mode.name } }
 
     suspend fun setDefaultBoard(id: Long?) {
         store.edit { if (id == null) it.remove(SettingsKeys.DEFAULT_BOARD) else it[SettingsKeys.DEFAULT_BOARD] = id }

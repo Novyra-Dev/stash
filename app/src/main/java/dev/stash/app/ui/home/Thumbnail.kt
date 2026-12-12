@@ -23,7 +23,10 @@ import dev.stash.app.util.decodeSampled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val cache = LruCache<String, ImageBitmap>(24)
+/** Cache limited to 1/16 of the app's heap (in KB), so low-memory phones are not pushed over the edge. */
+private val cache = object : LruCache<String, ImageBitmap>((Runtime.getRuntime().maxMemory() / 16 / 1024).toInt()) {
+    override fun sizeOf(key: String, value: ImageBitmap): Int = (value.width * value.height * 4 / 1024).coerceAtLeast(1)
+}
 
 /** Decodes a downsampled preview off the main thread; small LRU cache avoids re-decoding while scrolling. */
 @Composable

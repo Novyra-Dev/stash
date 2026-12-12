@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.stash.app.data.settings.AppSettings
+import dev.stash.app.data.settings.ClipboardMode
 import dev.stash.app.data.settings.FontSize
 import dev.stash.app.data.settings.ThemeMode
 
@@ -49,7 +50,8 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, onOpenArchive: () 
             )
         },
     ) { pad ->
-        Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Section("Appearance")
             Subheading("Theme")
             ThemeMode.entries.forEach { m ->
@@ -61,6 +63,10 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, onOpenArchive: () 
             }
 
             Section("Capture")
+            Subheading("Clipboard button")
+            ClipboardMode.entries.forEach { mode ->
+                RadioRow(mode.label, mode.description, s.clipboardMode == mode) { vm.setClipboardMode(mode) }
+            }
             Subheading("Default board")
             RadioRow("None", "New items are left unassigned", defaultBoard == null) { vm.setDefaultBoard(null) }
             boards.forEach { b -> RadioRow(b.name, null, defaultBoard == b.id) { vm.setDefaultBoard(b.id) } }
@@ -124,6 +130,7 @@ fun SettingsScreen(vm: SettingsViewModel, onBack: () -> Unit, onOpenArchive: () 
                 Text("from", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 Text("Novyra", color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
+        }
         }
     }
 }

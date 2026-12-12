@@ -10,7 +10,10 @@ import android.service.quicksettings.TileService
 /** Quick Settings tile: saves the clipboard in one tap. */
 class SaveClipboardTileService : TileService() {
     override fun onStartListening() {
-        qsTile?.let { it.state = Tile.STATE_INACTIVE; it.updateTile() }
+        // Active when the clipboard holds something to save. Android may not report another app's clip, so this can be a best guess.
+        val cm = getSystemService(android.content.ClipboardManager::class.java)
+        val hasClip = cm?.hasPrimaryClip() == true
+        qsTile?.let { it.state = if (hasClip) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; it.updateTile() }
     }
 
     override fun onClick() {

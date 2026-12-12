@@ -47,6 +47,8 @@ fun HomeScreen(
     val query by vm.query.collectAsStateWithLifecycle()
     val items by vm.items.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+    // A swipe only asks; the change happens after the user confirms.
+    var pending by remember { mutableStateOf<Pair<ItemEntity, Boolean>?>(null) } // true = archive
     // Ask for the next page when the last visible row is within 5 of the end.
     val nearEnd by remember { derivedStateOf { (listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= items.size - 5 } }
     LaunchedEffect(nearEnd, items.size) { if (nearEnd && items.isNotEmpty()) vm.loadMore() }
@@ -128,6 +130,20 @@ fun HomeScreen(
             )
         },
     ) { pad ->
+        pending?.let { (target, archive) ->
+            dev.stash.app.ui.common.ConfirmDialog(
+                title = if (archive) "Archive this item?" else "Delete this item?",
+                text = if (archive) "You can restore it from Settings > Archive." else "It moves to Trash for 30 days. You can undo right after.",
+                confirmLabel = if (archive) "Archive" else "Delete",
+                destructive = !archive,
+                onConfirm = {
+                    pending = null
+                    if (archive) { vm.archive(target); toast("Archived", "Undo") { vm.unarchive(target.id) } }
+                    else { vm.delete(target); toast("Deleted", "Undo") { vm.restore(target) } }
+                },
+                onDismiss = { pending = null },
+            )
+        }
         Column(Modifier.padding(pad)) {
             SearchBar(
                 query = query, onQuery = vm::setQuery,
@@ -153,8 +169,8 @@ fun HomeScreen(
                             menu = menuFor(item),
                             highlight = SearchHighlight.terms(query),
                             onOpen = if (item.secret) ({ reveal(item) }) else ({ onOpenItem(item.id) }),
-                            onArchive = { vm.archive(item); toast("Archived", "Undo") { vm.unarchive(item.id) } },
-                            onDelete = { vm.delete(item); toast("Deleted", "Undo") { vm.restore(item) } },
+                            onArchive = { pending = item to true },
+                            onDelete = { pending = item to false },
                             onCopy = {
                                 when {
                                     item.secret -> copySecret(item)
@@ -252,8 +268,8 @@ private fun SwipeCard(
 ) {
     val state = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
         when (v) {
-            SwipeToDismissBoxValue.StartToEnd -> { onArchive(); true }
-            SwipeToDismissBoxValue.EndToStart -> { onDelete(); true }
+            SwipeToDismissBoxValue.StartToEnd -> { onArchive(); false } // keep the card until confirmed
+            SwipeToDismissBoxValue.EndToStart -> { onDelete(); false }
             else -> false
         }
     })

@@ -15,6 +15,12 @@ enum class FontSize(val label: String, val scale: Float) {
     EXTRA_LARGE("Extra large", 1.3f),
 }
 
+/** What the clipboard tile does. [ONE_TAP] saves at once; [REVIEW] opens the capture sheet with the text filled in. */
+enum class ClipboardMode(val label: String, val description: String) {
+    ONE_TAP("One tap", "Paste and save straight away (default)"),
+    REVIEW("Review first", "Open the capture sheet with the clipboard text, so you can edit before saving"),
+}
+
 /** User preferences. [defaultBoardId] is where new captures go when no board is chosen. */
 data class AppSettings(
     val theme: ThemeMode = ThemeMode.TERMINAL,
@@ -22,4 +28,5 @@ data class AppSettings(
     val defaultBoardId: Long? = null,
     /** After a quick share with nothing else touched, close the sheet by itself. */
     val autoCloseShare: Boolean = true,
+    val clipboardMode: ClipboardMode = ClipboardMode.ONE_TAP,
 )

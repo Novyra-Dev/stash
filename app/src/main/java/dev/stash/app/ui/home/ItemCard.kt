@@ -82,16 +82,23 @@ private fun ItemCardBody(item: ItemEntity, onCopy: () -> Unit, menu: List<MenuAc
             } else {
                 item.imagePath?.let { Thumbnail(it) }
                 if (item.type == ItemType.CODE.name) {
-                    val snip = SearchHighlight.build(item.content, highlight)
+                    val palette = LocalCodePalette.current
+                    val rendered = remember(item.id, item.content, item.language, highlight, palette) {
+                        val snip = SearchHighlight.build(item.content, highlight)
+                        withMarks(CodeHighlighter.highlight(snip.text, item.language, palette), snip.marks)
+                    }
                     Text(
-                        withMarks(CodeHighlighter.highlight(snip.text, item.language, LocalCodePalette.current), snip.marks),
+                        rendered,
                         fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
                         maxLines = 8, overflow = TextOverflow.Ellipsis,
                     )
                 } else if (item.content.isNotBlank()) {
-                    val snip = SearchHighlight.build(item.content, highlight)
+                    val rendered = remember(item.id, item.content, highlight) {
+                        val snip = SearchHighlight.build(item.content, highlight)
+                        withMarks(snip.text, snip.marks)
+                    }
                     Text(
-                        withMarks(snip.text, snip.marks),
+                        rendered,
                         fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
                         style = MaterialTheme.typography.bodyMedium, maxLines = 6, overflow = TextOverflow.Ellipsis,
                     )

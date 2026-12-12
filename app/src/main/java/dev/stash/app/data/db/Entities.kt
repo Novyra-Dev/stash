@@ -7,7 +7,13 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /** A saved item. [tags] is a space-separated list so FTS can index it directly. */
-@Entity(tableName = "items", indices = [Index("createdAt"), Index("type"), Index("boardId")])
+@Entity(
+    tableName = "items",
+    indices = [
+        Index("createdAt"), Index("type"), Index("boardId"),
+        Index(value = ["archived", "deletedAt", "createdAt"], name = "index_items_visibility"),
+    ],
+)
 data class ItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val type: String,

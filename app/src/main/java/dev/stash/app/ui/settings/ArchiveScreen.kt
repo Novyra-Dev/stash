@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import dev.stash.app.data.db.ItemEntity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArchiveScreen(vm: ArchiveViewModel, onBack: () -> Unit) {
+    var pendingDelete by remember { mutableStateOf<ItemEntity?>(null) }
     val items by vm.items.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -33,6 +35,15 @@ fun ArchiveScreen(vm: ArchiveViewModel, onBack: () -> Unit) {
         }
     }
 
+    pendingDelete?.let { target ->
+        dev.stash.app.ui.common.ConfirmDialog(
+            title = "Delete this item?",
+            text = "It moves to Trash for 30 days. You can undo right after.",
+            confirmLabel = "Delete", destructive = true,
+            onConfirm = { vm.delete(target); toast("Deleted", "Undo") { vm.restore(target) }; pendingDelete = null },
+            onDismiss = { pendingDelete = null },
+        )
+    }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
@@ -69,7 +80,7 @@ fun ArchiveScreen(vm: ArchiveViewModel, onBack: () -> Unit) {
                                 Spacer(Modifier.width(8.dp)); Text("Restore")
                             }
                             TextButton(
-                                onClick = { vm.delete(item); toast("Deleted", "Undo") { vm.restore(item) } },
+                                onClick = { pendingDelete = item },
                                 modifier = Modifier.heightIn(min = 48.dp),
                                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                             ) {

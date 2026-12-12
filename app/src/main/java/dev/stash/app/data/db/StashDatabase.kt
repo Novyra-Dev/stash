@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ItemEntity::class, ItemFts::class, BoardEntity::class],
-    version = 8, exportSchema = true,
+    version = 9, exportSchema = true,
 )
 abstract class StashDatabase : RoomDatabase() {
     abstract fun itemDao(): ItemDao
@@ -63,5 +63,12 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
 val MIGRATION_7_8 = object : Migration(7, 8) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE items ADD COLUMN deletedAt INTEGER")
+    }
+}
+
+/** v8 -> v9: index for the main list (archived, deletedAt, createdAt). No data changes. */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_items_visibility` ON `items` (`archived`, `deletedAt`, `createdAt`)")
     }
 }

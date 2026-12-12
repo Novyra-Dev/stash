@@ -12,7 +12,7 @@ android {
         applicationId = "dev.stash.app"
         resValue("string", "app_package", "dev.stash.app") // used by launcher shortcuts
         minSdk = 26; targetSdk = 35
-        versionCode = 14; versionName = "0.4.5"
+        versionCode = 16; versionName = "0.6.0"
         // Phones are ARM. Dropping x86 (emulator-only) native libraries makes the APK smaller.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -15,6 +15,7 @@ import dev.stash.app.data.db.MIGRATION_4_5
 import dev.stash.app.data.db.MIGRATION_5_6
 import dev.stash.app.data.db.MIGRATION_6_7
 import dev.stash.app.data.db.MIGRATION_7_8
+import dev.stash.app.data.db.MIGRATION_8_9
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.stash.app.data.db.StashDatabase
@@ -26,7 +27,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun db(@ApplicationContext c: Context): StashDatabase =
         Room.databaseBuilder(c, StashDatabase::class.java, "stash.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
             .addCallback(object : RoomDatabase.Callback() {
                 // Zero out deleted/overwritten content so converted secrets leave no plaintext behind.
                 override fun onOpen(db: SupportSQLiteDatabase) { db.query("PRAGMA secure_delete = ON").close() }

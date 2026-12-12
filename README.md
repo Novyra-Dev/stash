@@ -17,7 +17,7 @@ Stash is an offline-first capture vault for programmers and creators. Share anyt
 - **OCR**: text in screenshots is recognized on device and becomes searchable (Latin script for now).
 - **Secrets**: API keys and private keys are detected and stored encrypted with AES-256-GCM and an Android Keystore key. Unlock with biometrics or screen lock. Copied secrets are cleared after 45 seconds.
 - **Quick capture**: Quick Settings tiles and launcher shortcuts to type or paste, or save the clipboard in one tap.
-- **Reminders**: per-item reminders that survive reboot, without extra permissions.
+- **Reminders**: per-item reminders that survive reboot. They use only the notification and boot permissions.
 - **Boards and export**: group items and export a board to Markdown (secrets are never exported).
 - **Encrypted backup**: password-based AES-256-GCM (PBKDF2-HMAC-SHA256, 600k iterations).
 - **Themes**: Terminal dark, Light and AMOLED.
